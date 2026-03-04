@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Text to Speech — Teks ke Suara</title>
+    <meta
+      name="description"
+      content="Ubah teks menjadi suara dengan berbagai opsi bahasa."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #f3f4f6;
+        --card: #ffffff;
+        --text: #1f2937;
+        --dim: #6b7280;
+        --line: #e5e7eb;
+        --teal: #0d9488;
+        --teal-hover: #0f766e;
+        --font: "Poppins", sans-serif;
+        --mono: "Space Mono", monospace;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(16px, 4vw, 32px);
+      }
+      .container {
+        max-width: 600px;
+        width: 100%;
+        text-align: center;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 9px;
+        color: var(--teal);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        display: inline-block;
+        margin-bottom: 8px;
+        border: 1px solid var(--teal);
+        padding: 2px 8px;
+        border-radius: 12px;
+      }
+      h1 {
+        font-size: clamp(24px, 5vw, 36px);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      h1 span {
+        color: var(--teal);
+      }
+
+      .box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(16px, 4vw, 24px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        font-family: var(--font);
+        font-size: 15px;
+        line-height: 1.6;
+        outline: none;
+        resize: vertical;
+        background: var(--bg);
+        color: var(--text);
+        margin-bottom: 16px;
+      }
+      textarea:focus {
+        border-color: var(--teal);
+      }
+
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+        text-align: left;
+      }
+      @media (max-width: 480px) {
+        .settings {
+          grid-template-columns: 1fr;
+        }
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--dim);
+        margin-bottom: 6px;
+      }
+      .field select,
+      .field input[type="range"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        font-family: var(--font);
+        font-size: 14px;
+        background: var(--bg);
+        outline: none;
+        min-height: 42px;
+      }
+      .field select:focus {
+        border-color: var(--teal);
+      }
+
+      .range-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .range-val {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--teal);
+        width: 30px;
+        font-weight: 700;
+      }
+      input[type="range"] {
+        appearance: none;
+        background: var(--line);
+        height: 6px;
+        border-radius: 3px;
+        padding: 0 !important;
+        min-height: auto !important;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--teal);
+        cursor: pointer;
+      }
+
+      .controls {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-family: var(--font);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex: 1;
+        min-height: 48px;
+      }
+      .btn-play {
+        background: var(--teal);
+        color: #fff;
+      }
+      .btn-play:hover {
+        background: var(--teal-hover);
+      }
+      .btn-stop {
+        background: #fee2e2;
+        color: #ef4444;
+      }
+      .btn-stop:hover {
+        background: #fecaca;
+      }
+      .btn-pause {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .btn-pause:hover {
+        background: #fde68a;
+      }
+
+      .status {
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--dim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 20px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--line);
+        transition: background 0.2s;
+      }
+      .dot.active {
+        background: var(--teal);
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4);
+        }
+        70% {
+          box-shadow: 0 0 0 6px rgba(13, 148, 136, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
+        }
+      }
+
+      footer {
+        text-align: center;
+        font-size: 11px;
+        color: var(--dim);
+        margin-top: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="badge">🔊 PROJECT #96 — TEKS</div>
+        <h1>Text to <span>Speech</span></h1>
+      </header>
+
+      <div class="box">
+        <textarea
+          id="text"
+          placeholder="Ketik teks yang ingin dibacakan di sini..."
+        >
+Halo! Ini adalah contoh suara dari Text to Speech. Anda bisa mengubah kecepatan dan nada suara di bawah.</textarea
+        >
+
+        <div class="settings">
+          <div class="field" style="grid-column: 1/-1">
+            <label>Suara (Voice)</label>
+            <select id="voiceSelect">
+              <option value="">Memuat suara...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Kecepatan (Rate)</label>
+            <div class="range-wrap">
+              <input
+                type="range"
+                id="rate"
+                min="0.5"
+                max="2"
+                value="1"
+                step="0.1"
+                oninput="updVal('rateVal', this.value)"
+              /><span class="range-val" id="rateVal">1.0</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nada (Pitch)</label>
+            <div class="range-wrap">
+              <input
+                type="range"
+                id="pitch"
+                min="0"
+                max="2"
+                value="1"
+                step="0.1"
+                oninput="updVal('pitchVal', this.value)"
+              /><span class="range-val" id="pitchVal">1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-play" id="btnPlay" onclick="play()">
+            ▶ Putar
+          </button>
+          <button
+            class="btn btn-pause"
+            id="btnPause"
+            onclick="pause()"
+            style="display: none"
+          >
+            ⏸ Jeda
+          </button>
+          <button class="btn btn-stop" onclick="stop()">⏹ Berhenti</button>
+        </div>
+
+        <div class="status">
+          <div class="dot" id="statDot"></div>
+          <span id="statTxt">Siap mengucapkan</span>
+        </div>
+      </div>
+      <footer>&copy; 2026 Text to Speech</footer>
+    </div>
+
+    <script>
+      const synth = window.speechSynthesis;
+      const voiceSelect = document.getElementById("voiceSelect");
+      const textInp = document.getElementById("text");
+      const btnPlay = document.getElementById("btnPlay");
+      const btnPause = document.getElementById("btnPause");
+      const statDot = document.getElementById("statDot");
+      const statTxt = document.getElementById("statTxt");
+      let voices = [];
+
+      function updVal(id, val) {
+        document.getElementById(id).textContent = parseFloat(val).toFixed(1);
+      }
+
+      function populateVoices() {
+        voices = synth.getVoices();
+        if (!voices.length) return;
+        voiceSelect.innerHTML = "";
+
+        // Sort voices, prioritize Indonesian then English
+        const sorted = voices.sort((a, b) => {
+          if (a.lang.includes("id") && !b.lang.includes("id")) return -1;
+          if (!a.lang.includes("id") && b.lang.includes("id")) return 1;
+          if (a.lang.includes("en") && !b.lang.includes("en")) return -1;
+          if (!a.lang.includes("en") && b.lang.includes("en")) return 1;
+          return a.name.localeCompare(b.name);
+        });
+
+        sorted.forEach((v, i) => {
+          const opt = document.createElement("option");
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.default) opt.textContent += " — Default";
+          opt.value = i;
+          voiceSelect.appendChild(opt);
+        });
+      }
+
+      populateVoices();
+      if (speechSynthesis.onvoiceschanged !== undefined)
+        speechSynthesis.onvoiceschanged = populateVoices;
+
+      function setStatus(txt, active) {
+        statTxt.textContent = txt;
+        if (active) statDot.classList.add("active");
+        else statDot.classList.remove("active");
+      }
+
+      function play() {
+        if (synth.paused) {
+          synth.resume();
+          return;
+        }
+        if (synth.speaking) {
+          console.error("already speaking");
+          return;
+        }
+        if (textInp.value !== "") {
+          const utter = new SpeechSynthesisUtterance(textInp.value);
+          const selIdx = voiceSelect.value;
+          if (selIdx !== "") utter.voice = voices[selIdx];
+
+          utter.pitch = document.getElementById("pitch").value;
+          utter.rate = document.getElementById("rate").value;
+
+          utter.onstart = () => {
+            setStatus("Sedang berbicara...", true);
+            btnPlay.style.display = "none";
+            btnPause.style.display = "block";
+          };
+          utter.onend = () => {
+            setStatus("Selesai", false);
+            btnPlay.style.display = "block";
+            btnPause.style.display = "none";
+          };
+          utter.onerror = (e) => {
+            console.error(e);
+            setStatus("Error memutar suara", false);
+            btnPlay.style.display = "block";
+            btnPause.style.display = "none";
+          };
+          utter.onpause = () => {
+            setStatus("Dijeda", false);
+            btnPlay.style.display = "block";
+            btnPause.style.display = "none";
+          };
+          utter.onresume = () => {
+            setStatus("Sedang berbicara...", true);
+            btnPlay.style.display = "none";
+            btnPause.style.display = "block";
+          };
+
+          synth.speak(utter);
+        }
+      }
+
+      function pause() {
+        if (synth.speaking && !synth.paused) synth.pause();
+      }
+      function stop() {
+        synth.cancel();
+        setStatus("Dihentikan", false);
+        btnPlay.style.display = "block";
+        btnPause.style.display = "none";
+      }
+    </script>
+  </body>
+</html>
